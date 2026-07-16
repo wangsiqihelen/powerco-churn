@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "powerco-churn"
+version = "1.0.0"
+description = "Reproducible customer-churn modeling with recall constrained by accuracy"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = {text = "MIT"}
+authors = [{name = "Siqi Wang"}]
+dependencies = [
+  "imbalanced-learn==0.12.3",
+  "joblib==1.4.2",
+  "matplotlib==3.8.4",
+  "numpy==1.26.4",
+  "pandas==2.2.2",
+  "scikit-learn==1.4.2",
+  "seaborn==0.13.2",
+  "xgboost==3.1.3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "jupyter==1.0.0",
+  "nbconvert==7.10.0",
+  "nbformat==5.9.2",
+  "pytest==7.4.4",
+  "ruff==0.5.1",
+]
+
+[project.scripts]
+powerco-build-data = "powerco_churn.data:main"
+powerco-train = "powerco_churn.train:main"
+powerco-evaluate = "powerco_churn.evaluate:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]

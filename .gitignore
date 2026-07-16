@@ -1,0 +1,26 @@
+# Local/private source material and credentials
+private/
+.env
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Reproducible generated data and model artifacts
+data/processed/*
+!data/processed/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+
+# Build and coverage output
+build/
+dist/
+htmlcov/
+.coverage
+
