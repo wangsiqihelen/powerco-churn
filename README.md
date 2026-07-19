@@ -3,10 +3,16 @@
 An end-to-end churn analysis that asks a practical question: **how can a retention team find
 more likely churners without letting overall classification accuracy collapse?**
 
-Using a frozen 60/20/20 train-validation-test design, the selected class-weighted Random
-Forest increased held-out recall from **7.0% to 34.9% (4.95×)** while maintaining **85.4%
-accuracy**. The change reduced false negatives from 264 to 185 and raised F1 from 12.8% to
-31.7%.
+Using a frozen 60/20/20 train/validation/historical-holdout design, the selected class-weighted
+Random Forest increased fixed-holdout recall from **7.0% to 34.9% (4.95×)** while maintaining
+**85.4% accuracy**. The change reduced false negatives from 264 to 185 and raised F1 from
+12.8% to 31.7%.
+
+## Explore the analysis
+
+1. [Exploratory data analysis](notebooks/01_eda.ipynb) — data structure, quality, customer dimensions, price behavior, and churn associations.
+2. [Feature engineering](notebooks/02_feature_engineering.ipynb) — date, price-window, tariff-shape, and exact month-change features.
+3. [Modeling and business evaluation](notebooks/03_modeling_business_evaluation.ipynb) — model selection, threshold tradeoffs, bootstrap intervals, gain/lift, and recommendations.
 
 ## Business context
 
@@ -53,9 +59,9 @@ class-weighted Random Forest won the predeclared rule at threshold **0.35**.
 | XGBoost | 0.40 | 85.3% | 25.8% | 27.1% | 26.4% | 27.8% | **26.3%** |
 
 XGBoost had the strongest cross-validated ranking score, but it did not win the validation
-recall rule. The test set was not used to reverse that decision.
+recall rule. The fixed historical holdout was not used to reverse that decision.
 
-| Untouched test metric | Standard RF at 0.50 | Selected model | Selected 95% CI |
+| Fixed historical holdout metric | Standard RF at 0.50 | Selected model | Selected 95% CI |
 |---|---:|---:|---:|
 | Accuracy | 90.7% | **85.4%** | 84.1%–86.7% |
 | Precision | 71.4% | **29.0%** | 24.2%–33.9% |
@@ -66,10 +72,10 @@ recall rule. The test set was not used to reverse that decision.
 
 The 5,000-sample paired bootstrap estimates the recall improvement at **+27.8 percentage
 points**, with a 95% interval of **+22.3 to +33.0 points**. These intervals quantify
-test-customer sampling uncertainty for the frozen models; they do not include retraining
+historical-holdout customer sampling uncertainty for the frozen models; they do not include retraining
 variability.
 
-![Held-out baseline and selected-model metrics](reports/figures/model_comparison.png)
+![Fixed-holdout baseline and selected-model metrics](reports/figures/model_comparison.png)
 
 ### Why lower precision can still be useful
 
@@ -82,7 +88,7 @@ group is **2.99× enriched**. Roughly one in 3.4 contacted customers churned, co
 in 10.3 customers without prioritization. Whether that is economical depends on contact and
 offer cost.
 
-![Held-out confusion matrices](reports/figures/confusion_matrices.png)
+![Fixed-holdout confusion matrices](reports/figures/confusion_matrices.png)
 
 ## Gain and lift
 
@@ -101,11 +107,11 @@ Randomly contacting 20% of customers would capture roughly 20% of churners. The 
 
 ## Feature importance and bin-level analysis
 
-Held-out permutation importance places electricity margin, contract timing, tenure, maximum
+Fixed-holdout permutation importance places electricity margin, contract timing, tenure, maximum
 power, renewal timing, and consumption ahead of most price-change features. Pricing contributes
 signal, but the evidence does not support it as the sole or dominant churn driver.
 
-![Held-out permutation importance](reports/figures/permutation_importance.png)
+![Fixed-holdout permutation importance](reports/figures/permutation_importance.png)
 
 Training-only quintile analysis makes several relationships easier to explain:
 
@@ -120,6 +126,43 @@ every point reports its training-sample count.
 
 ![Training-only feature bins](reports/figures/feature_bins.png)
 
+## Post-hoc feature experiment
+
+After the original historical-holdout result had already been examined, four new target-free
+feature groups were proposed from the expanded EDA. To avoid selecting them against that result,
+feature ablation used only the original train+validation population with five outer folds and
+three inner folds for threshold selection.
+
+| Development nested OOF feature set | Accuracy | Recall | PR-AUC | Top-decile lift |
+|---|---:|---:|---:|---:|
+| Existing 91 predictors | 85.5% | 30.1% | 27.7% | 2.93× |
+| + Margin–tenure interaction | 85.8% | 30.3% | 27.9% | 2.95× |
+| + Price trends | 85.6% | 30.1% | 27.4% | 2.93× |
+| + Tariff structure | 85.6% | **30.5%** | 27.6% | **2.96×** |
+| + Event timing | 85.8% | 29.4% | 27.8% | 2.89× |
+| + Margin–tenure and tariff structure | **85.9%** | 30.0% | **27.9%** | 2.91× |
+
+The declared rule selected tariff structure, but its recall improvement was only 0.35
+percentage points and the paired-bootstrap interval crossed zero. A full four-model trial then
+selected XGBoost, but the fixed historical holdout was worse than the existing production
+model:
+
+| Fixed historical holdout | Existing model | Tariff-feature trial |
+|---|---:|---:|
+| Accuracy | **85.4%** | 85.0% |
+| Precision | **29.0%** | 27.2% |
+| Recall | **34.9%** | 32.4% |
+| F1 | **31.7%** | 29.6% |
+| PR-AUC | **30.3%** | 29.5% |
+
+The project therefore keeps the simpler 91-predictor class-weighted Random Forest. The
+modeling table has 93 columns in total: 91 predictors, the customer ID, and the target. This is a
+useful negative result: intuitive tariff and interaction features did not produce a robust
+generalization improvement, and they were not retained merely to make the pipeline look more
+complex.
+
+![Nested OOF feature ablation](reports/figures/feature_ablation.png)
+
 ## Business recommendation
 
 - For a limited contact team, prioritize the top risk decile: it captures 31.7% of churners
@@ -128,7 +171,7 @@ every point reports its training-sample count.
   30.7% to 22.9%.
 - Use the 0.35 operating threshold for relatively low-cost outreach. A high-cost discount needs
   a stricter, contribution-margin-based threshold because the selected model creates 242 false
-  positives on the test partition.
+  positives on the fixed historical holdout.
 - Validate any discount or retention offer with an A/B test. The included offer analysis is a
   sensitivity scenario, not evidence that a discount causes customers to stay.
 
@@ -137,6 +180,15 @@ every point reports its training-sample count.
 ## Limitations and future work
 
 - The public simulation has no dated churn outcomes suitable for honest out-of-time validation.
+- The source describes the customer features only as a January 2016 snapshot and provides no
+  field-level `available_at` timestamps. Some renewal and product-modification dates fall after
+  the project's `2016-01-01` reference date. They are retained for comparability with the
+  educational case, but their point-in-time availability is ambiguous. A production-grade
+  extension should reconstruct every feature as of a verified prediction cutoff, remove any
+  post-cutoff events, and rerun model selection and evaluation.
+- The fixed historical holdout was examined before the post-hoc feature experiment, so the
+  experiment relies primarily on nested development OOF results rather than claiming a newly
+  independent confirmation sample.
 - Observation-level bootstrap intervals do not capture model-training or data-generation
   uncertainty; repeated nested CV would address the former.
 - Probabilities should be calibrated before being treated as customer-level churn risks.
@@ -155,6 +207,7 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 
 make data
+make ablation
 make train
 make evaluate
 make notebooks
@@ -172,5 +225,5 @@ The generated prediction contract is `id`, `actual_churn`, `predicted_churn`,
 ├── src/powerco_churn/        # Validated package and command-line workflow
 ├── tests/                    # Leakage, ranking, bootstrap, and feature tests
 ├── reports/figures/          # Versioned charts used in this README
-└── artifacts/                # Git-ignored models, metrics, and predictions
+└── artifacts/                # Versioned report tables; large models/predictions stay ignored
 ```

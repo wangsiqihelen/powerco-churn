@@ -17,10 +17,26 @@ data/processed/*
 !data/processed/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
+!artifacts/bin_analysis.csv
+!artifacts/bootstrap_intervals.json
+!artifacts/business_scenarios.csv
+!artifacts/data_metadata.json
+!artifacts/evaluation_metrics.json
+!artifacts/evaluation_metrics_tariff_trial.json
+!artifacts/feature_ablation.csv
+!artifacts/feature_ablation_bootstrap.json
+!artifacts/feature_ablation_folds.csv
+!artifacts/gain_lift.csv
+!artifacts/permutation_importance.csv
+!artifacts/selected_feature_groups.json
+!artifacts/training_summary.json
+!artifacts/training_summary_tariff_trial.json
+!artifacts/validation_model_comparison.csv
+!artifacts/validation_model_comparison_tariff_trial.csv
+!artifacts/validation_thresholds.csv
 
 # Build and coverage output
 build/
 dist/
 htmlcov/
 .coverage
-

@@ -1,0 +1,71 @@
+{
+  "method": "paired observation-level percentile bootstrap on frozen test predictions",
+  "interpretation": "Intervals quantify test-customer sampling uncertainty for fixed models; they do not include model-training variability.",
+  "random_state": 42,
+  "requested_iterations": 5000,
+  "valid_iterations": 5000,
+  "selected_model": {
+    "accuracy": {
+      "point_estimate": 0.8538672142368241,
+      "lower_95": 0.8408624229979466,
+      "upper_95": 0.8668720054757015
+    },
+    "precision": {
+      "point_estimate": 0.2903225806451613,
+      "lower_95": 0.24242424242424243,
+      "upper_95": 0.3394509570732812
+    },
+    "recall": {
+      "point_estimate": 0.3485915492957746,
+      "lower_95": 0.2933731649407542,
+      "upper_95": 0.4027802757793765
+    },
+    "f1": {
+      "point_estimate": 0.3168,
+      "lower_95": 0.26947751322751323,
+      "upper_95": 0.3630862329803328
+    },
+    "pr_auc": {
+      "point_estimate": 0.3029889793633969,
+      "lower_95": 0.2520920280480553,
+      "upper_95": 0.3576536211726424
+    },
+    "top_20_capture": {
+      "point_estimate": 0.47183098591549294,
+      "lower_95": 0.41836734693877553,
+      "upper_95": 0.5263157894736842
+    }
+  },
+  "difference_vs_baseline": {
+    "accuracy": {
+      "point_estimate": -0.05304585900068448,
+      "lower_95": -0.06502395619438739,
+      "upper_95": -0.04140999315537297
+    },
+    "precision": {
+      "point_estimate": -0.423963133640553,
+      "lower_95": -0.5875088955773893,
+      "upper_95": -0.25871489528083785
+    },
+    "recall": {
+      "point_estimate": 0.278169014084507,
+      "lower_95": 0.22344322344322343,
+      "upper_95": 0.3300016339869281
+    },
+    "f1": {
+      "point_estimate": 0.18859487179487183,
+      "lower_95": 0.1277119053027216,
+      "upper_95": 0.2453846707672616
+    },
+    "pr_auc": {
+      "point_estimate": 0.01978457005228912,
+      "lower_95": -0.01037875823008657,
+      "upper_95": 0.05031522738717038
+    },
+    "top_20_capture": {
+      "point_estimate": 0.014084507042253502,
+      "lower_95": -0.02789298944572584,
+      "upper_95": 0.06271777003484319
+    }
+  }
+}

@@ -34,6 +34,7 @@ dev = [
 powerco-build-data = "powerco_churn.data:main"
 powerco-train = "powerco_churn.train:main"
 powerco-evaluate = "powerco_churn.evaluate:main"
+powerco-ablate-features = "powerco_churn.feature_ablation:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

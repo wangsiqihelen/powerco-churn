@@ -36,7 +36,7 @@ def plot_metric_comparison(baseline: dict, selected: dict, path: Path) -> None:
     ax.set_xticks(x, labels)
     ax.set_ylim(0, 1)
     ax.set_ylabel("Score")
-    ax.set_title("Held-out test performance")
+    ax.set_title("Fixed historical holdout performance")
     ax.legend(frameon=False)
     _save(fig, path)
 
@@ -58,7 +58,7 @@ def plot_precision_recall(y_true, baseline_probabilities, selected_probabilities
     PrecisionRecallDisplay.from_predictions(y_true, baseline_probabilities, name="Baseline RF", ax=ax)
     PrecisionRecallDisplay.from_predictions(y_true, selected_probabilities, name="Selected model", ax=ax)
     ax.axhline(np.mean(y_true), color="#98A2B3", linestyle="--", label="Churn prevalence")
-    ax.set_title("Precision–recall curve on untouched test data")
+    ax.set_title("Precision–recall curve on fixed historical holdout")
     ax.legend(frameon=False)
     _save(fig, path)
 
@@ -129,6 +129,27 @@ def plot_binned_churn(table: pd.DataFrame, path: Path) -> None:
     _save(fig, path)
 
 
+def plot_feature_ablation(table: pd.DataFrame, path: Path) -> None:
+    ordered = table.sort_values("recall", ascending=False).reset_index(drop=True)
+    labels = ordered["feature_set"].str.replace("baseline_plus_", "+ ", regex=False)
+    x = np.arange(len(ordered))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    for ax, metric, title in zip(
+        axes,
+        ["accuracy", "recall", "pr_auc"],
+        ["Nested OOF accuracy", "Nested OOF recall", "Nested OOF PR-AUC"],
+        strict=True,
+    ):
+        colors = np.where(ordered["selected"], "#079455", "#1570EF")
+        ax.bar(x, ordered[metric], color=colors)
+        if metric == "accuracy":
+            ax.axhline(0.85, color="#D92D20", linestyle="--", label="85% floor")
+            ax.legend(frameon=False)
+        ax.set_xticks(x, labels, rotation=30, ha="right")
+        ax.set(title=title, ylabel=metric.replace("_", " ").title())
+    _save(fig, path)
+
+
 def plot_permutation_importance(model, X_test: pd.DataFrame, y_test: pd.Series, path: Path) -> pd.DataFrame:
     result = permutation_importance(
         model, X_test, y_test, scoring="average_precision", n_repeats=3, random_state=42, n_jobs=-1
@@ -141,7 +162,10 @@ def plot_permutation_importance(model, X_test: pd.DataFrame, y_test: pd.Series, 
     fig, ax = plt.subplots(figsize=(8.5, 7))
     ordered = importance.sort_values("importance_mean")
     ax.barh(ordered["feature"], ordered["importance_mean"], xerr=ordered["importance_std"], color="#1570EF")
-    ax.set(xlabel="Decrease in average precision", title="Held-out permutation importance")
+    ax.set(
+        xlabel="Decrease in average precision",
+        title="Fixed-holdout permutation importance",
+    )
     _save(fig, path)
     return importance
 

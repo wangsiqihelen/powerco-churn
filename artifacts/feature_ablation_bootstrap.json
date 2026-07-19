@@ -1,0 +1,71 @@
+{
+  "method": "paired observation-level percentile bootstrap on nested OOF predictions",
+  "interpretation": "Intervals describe development-sample uncertainty after feature-set selection; they are descriptive and do not include a second independent selection sample.",
+  "random_state": 42,
+  "requested_iterations": 5000,
+  "valid_iterations": 5000,
+  "selected_feature_set": {
+    "accuracy": {
+      "point_estimate": 0.8559568640876413,
+      "lower_95": 0.8494522423827456,
+      "upper_95": 0.8624614857925368
+    },
+    "precision": {
+      "point_estimate": 0.27903225806451615,
+      "lower_95": 0.2538773614709041,
+      "upper_95": 0.3042767593571194
+    },
+    "recall": {
+      "point_estimate": 0.3048458149779736,
+      "lower_95": 0.27894724847670677,
+      "upper_95": 0.3315374521208682
+    },
+    "f1": {
+      "point_estimate": 0.29136842105263155,
+      "lower_95": 0.2678632602620494,
+      "upper_95": 0.31499385762284754
+    },
+    "pr_auc": {
+      "point_estimate": 0.27646817832217513,
+      "lower_95": 0.2501361148921082,
+      "upper_95": 0.3026911687191966
+    },
+    "top_20_capture": {
+      "point_estimate": 0.43788546255506605,
+      "lower_95": 0.41077662083968924,
+      "upper_95": 0.4634975279717721
+    }
+  },
+  "difference_vs_baseline": {
+    "accuracy": {
+      "point_estimate": 0.001027045532352,
+      "lower_95": -0.0019685039370078705,
+      "upper_95": 0.0040225950017116485
+    },
+    "precision": {
+      "point_estimate": 0.004112643916606207,
+      "lower_95": -0.0063642069713795105,
+      "upper_95": 0.014890660364798285
+    },
+    "recall": {
+      "point_estimate": 0.003524229074889862,
+      "lower_95": -0.008703220191470795,
+      "upper_95": 0.016034697106690757
+    },
+    "f1": {
+      "point_estimate": 0.00385265812703256,
+      "lower_95": -0.006411750576571858,
+      "upper_95": 0.01463834733106982
+    },
+    "pr_auc": {
+      "point_estimate": -0.00017382362096329818,
+      "lower_95": -0.004981926072006151,
+      "upper_95": 0.0045129560481496625
+    },
+    "top_20_capture": {
+      "point_estimate": 0.010572687224669586,
+      "lower_95": -0.003472222222222211,
+      "upper_95": 0.023560723839136686
+    }
+  }
+}

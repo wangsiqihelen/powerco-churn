@@ -7,6 +7,7 @@ from powerco_churn.analysis import (
     binned_churn_table,
     gain_lift_table,
     paired_bootstrap_intervals,
+    paired_prediction_bootstrap_intervals,
     top_fraction_summary,
 )
 
@@ -47,6 +48,24 @@ def test_bootstrap_rejects_data_with_no_valid_two_class_sample():
         )
 
 
+def test_prediction_bootstrap_supports_fold_specific_decisions():
+    y = np.array([0, 0, 0, 1, 1, 1])
+    probabilities = np.array([0.05, 0.10, 0.20, 0.70, 0.80, 0.90])
+    predictions = np.array([0, 0, 0, 1, 1, 1])
+    result = paired_prediction_bootstrap_intervals(
+        y,
+        probabilities,
+        predictions,
+        probabilities,
+        predictions,
+        iterations=100,
+    )
+    for interval in result["difference_vs_baseline"].values():
+        assert interval["point_estimate"] == 0.0
+        assert interval["lower_95"] == 0.0
+        assert interval["upper_95"] == 0.0
+
+
 def test_binning_is_complete_with_missing_bucket_and_wilson_bounds():
     X = pd.DataFrame({"feature": [1, 2, 3, 4, 5, 6, 7, 8, np.nan, np.nan]})
     y = pd.Series([0, 0, 0, 1, 0, 1, 0, 1, 1, 0])
@@ -56,4 +75,3 @@ def test_binning_is_complete_with_missing_bucket_and_wilson_bounds():
     assert table["bin_order"].is_monotonic_increasing
     assert table["lower_95"].between(0, 1).all()
     assert table["upper_95"].between(0, 1).all()
-
