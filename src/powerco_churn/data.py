@@ -8,7 +8,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from powerco_churn.feature_candidates import (
+    CANDIDATE_FEATURE_GROUPS,
+    build_candidate_feature_groups,
+    combine_candidate_groups,
+)
+
 SNAPSHOT_DATE = pd.Timestamp("2016-01-01")
+PRODUCTION_FEATURE_GROUPS: list[str] = []
 DATE_COLUMNS = ["date_activ", "date_end", "date_modif_prod", "date_renewal"]
 PRICE_COLUMNS = [
     "price_off_peak_var",
@@ -94,8 +101,17 @@ def _exact_month_deltas(price: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(pieces)
 
 
-def build_features(client: pd.DataFrame, price: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, object]]:
+def build_features(
+    client: pd.DataFrame,
+    price: pd.DataFrame,
+    production_feature_groups: list[str] | None = None,
+) -> tuple[pd.DataFrame, dict[str, object]]:
     """Build one modeling row per client without fitting any learned transform."""
+    selected_production_groups = (
+        PRODUCTION_FEATURE_GROUPS
+        if production_feature_groups is None
+        else list(production_feature_groups)
+    )
     metadata = validate_raw_data(client, price)
     clients = client.copy()
     prices = price.copy()
@@ -123,18 +139,51 @@ def build_features(client: pd.DataFrame, price: pd.DataFrame) -> tuple[pd.DataFr
     price_features["mean_fix_mid_peak_minus_peak"] = means["price_mid_peak_fix"] - means["price_peak_fix"]
 
     output = clients.merge(price_features.reset_index(), on="id", how="left", validate="one_to_one")
+    if selected_production_groups:
+        production_groups = build_candidate_feature_groups(
+            client,
+            price,
+            output,
+            requested_groups=selected_production_groups,
+        )
+        output = combine_candidate_groups(
+            output,
+            production_groups,
+            selected_production_groups,
+        )
     if len(output) != len(client):
         raise AssertionError("Feature join changed customer cardinality")
     if output["id"].duplicated().any():
         raise AssertionError("Feature output contains duplicate customer IDs")
-    metadata.update({"feature_rows": int(len(output)), "feature_columns": int(len(output.columns))})
+    metadata.update(
+        {
+            "feature_rows": int(len(output)),
+            "feature_columns": int(len(output.columns)),
+            "production_feature_groups": selected_production_groups,
+            "production_candidate_columns": [
+                column
+                for group in selected_production_groups
+                for column in CANDIDATE_FEATURE_GROUPS[group]
+            ],
+        }
+    )
     return output, metadata
 
 
-def build_dataset(client_path: Path, price_path: Path, output_path: Path, metadata_path: Path) -> pd.DataFrame:
+def build_dataset(
+    client_path: Path,
+    price_path: Path,
+    output_path: Path,
+    metadata_path: Path,
+    production_feature_groups: list[str] | None = None,
+) -> pd.DataFrame:
     client = pd.read_csv(client_path)
     price = pd.read_csv(price_path)
-    features, metadata = build_features(client, price)
+    features, metadata = build_features(
+        client,
+        price,
+        production_feature_groups=production_feature_groups,
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     metadata_path.parent.mkdir(parents=True, exist_ok=True)
     features.to_csv(output_path, index=False)
@@ -148,8 +197,21 @@ def main() -> None:
     parser.add_argument("--price", type=Path, default=Path("data/raw/price_data.csv"))
     parser.add_argument("--output", type=Path, default=Path("data/processed/modeling_data.csv"))
     parser.add_argument("--metadata", type=Path, default=Path("artifacts/data_metadata.json"))
+    parser.add_argument(
+        "--production-group",
+        action="append",
+        choices=sorted(CANDIDATE_FEATURE_GROUPS),
+        dest="production_groups",
+        help="Optional candidate group to include; repeat for multiple groups.",
+    )
     args = parser.parse_args()
-    frame = build_dataset(args.client, args.price, args.output, args.metadata)
+    frame = build_dataset(
+        args.client,
+        args.price,
+        args.output,
+        args.metadata,
+        production_feature_groups=args.production_groups,
+    )
     print(f"Wrote {len(frame):,} rows and {len(frame.columns):,} columns to {args.output}")
 
 

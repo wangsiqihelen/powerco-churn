@@ -30,6 +30,7 @@ def test_feature_generation_is_deterministic_and_one_row_per_id(client_frame, pr
     pd.testing.assert_frame_equal(first, second)
     assert first["id"].is_unique
     assert len(first) == len(client_frame)
+    assert "tariff_structure" not in first.columns
 
 
 def test_build_dataset_writes_csv_without_index(tmp_path, client_frame, price_frame):
@@ -41,3 +42,19 @@ def test_build_dataset_writes_csv_without_index(tmp_path, client_frame, price_fr
     assert output_path.read_text().splitlines()[0].startswith("id,")
     assert "Unnamed: 0" not in pd.read_csv(output_path).columns
 
+
+def test_build_dataset_can_include_an_explicit_candidate_group(
+    tmp_path, client_frame, price_frame
+):
+    client_path, price_path = tmp_path / "client.csv", tmp_path / "price.csv"
+    output_path, metadata_path = tmp_path / "modeling.csv", tmp_path / "metadata.json"
+    client_frame.to_csv(client_path, index=False)
+    price_frame.to_csv(price_path, index=False)
+    output = build_dataset(
+        client_path,
+        price_path,
+        output_path,
+        metadata_path,
+        production_feature_groups=["tariff_structure"],
+    )
+    assert "tariff_structure" in output

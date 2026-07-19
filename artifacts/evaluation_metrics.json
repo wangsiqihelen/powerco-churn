@@ -1,0 +1,159 @@
+{
+  "evaluation_role": "fixed_historical_holdout",
+  "selected_model": "class_weighted_random_forest",
+  "selected_threshold": 0.35,
+  "accuracy_constraint_applied_to_validation": 0.85,
+  "test_accuracy_meets_85_percent": true,
+  "test_rows": 2922,
+  "dummy_test": {
+    "threshold": 0.5,
+    "accuracy": 0.9028062970568104,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pr_auc": 0.0971937029431896,
+    "roc_auc": 0.5,
+    "specificity": 1.0,
+    "top_decile_lift": 1.0885689564005192,
+    "churn_prevalence": 0.0971937029431896,
+    "confusion_matrix": {
+      "tn": 2638,
+      "fp": 0,
+      "fn": 284,
+      "tp": 0
+    }
+  },
+  "baseline_random_forest_test": {
+    "threshold": 0.5,
+    "accuracy": 0.9069130732375086,
+    "precision": 0.7142857142857143,
+    "recall": 0.07042253521126761,
+    "f1": 0.1282051282051282,
+    "pr_auc": 0.2832044093111078,
+    "roc_auc": 0.6882214439022305,
+    "specificity": 0.9969673995451099,
+    "top_decile_lift": 2.7740950824400326,
+    "churn_prevalence": 0.0971937029431896,
+    "confusion_matrix": {
+      "tn": 2630,
+      "fp": 8,
+      "fn": 264,
+      "tp": 20
+    }
+  },
+  "selected_model_test": {
+    "threshold": 0.35,
+    "accuracy": 0.8538672142368241,
+    "precision": 0.2903225806451613,
+    "recall": 0.3485915492957746,
+    "f1": 0.3168,
+    "pr_auc": 0.3029889793633969,
+    "roc_auc": 0.6829838012151759,
+    "specificity": 0.9082638362395754,
+    "top_decile_lift": 3.1603614863240876,
+    "churn_prevalence": 0.0971937029431896,
+    "confusion_matrix": {
+      "tn": 2396,
+      "fp": 242,
+      "fn": 185,
+      "tp": 99
+    }
+  },
+  "ranking": {
+    "top_10_percent": {
+      "requested_fraction": 0.1,
+      "customers": 293,
+      "actual_population_fraction": 0.1002737850787132,
+      "churners_captured": 90,
+      "capture_rate": 0.31690140845070425,
+      "response_rate": 0.30716723549488056,
+      "lift": 3.1603614863240876
+    },
+    "top_20_percent": {
+      "requested_fraction": 0.2,
+      "customers": 585,
+      "actual_population_fraction": 0.2002053388090349,
+      "churners_captured": 134,
+      "capture_rate": 0.47183098591549294,
+      "response_rate": 0.22905982905982905,
+      "lift": 2.356735283495847
+    }
+  },
+  "operating_precision_base_rate_enrichment": 2.9870513402998635,
+  "bootstrap_intervals": {
+    "method": "paired observation-level percentile bootstrap on frozen test predictions",
+    "interpretation": "Intervals quantify test-customer sampling uncertainty for fixed models; they do not include model-training variability.",
+    "random_state": 42,
+    "requested_iterations": 5000,
+    "valid_iterations": 5000,
+    "selected_model": {
+      "accuracy": {
+        "point_estimate": 0.8538672142368241,
+        "lower_95": 0.8408624229979466,
+        "upper_95": 0.8668720054757015
+      },
+      "precision": {
+        "point_estimate": 0.2903225806451613,
+        "lower_95": 0.24242424242424243,
+        "upper_95": 0.3394509570732812
+      },
+      "recall": {
+        "point_estimate": 0.3485915492957746,
+        "lower_95": 0.2933731649407542,
+        "upper_95": 0.4027802757793765
+      },
+      "f1": {
+        "point_estimate": 0.3168,
+        "lower_95": 0.26947751322751323,
+        "upper_95": 0.3630862329803328
+      },
+      "pr_auc": {
+        "point_estimate": 0.3029889793633969,
+        "lower_95": 0.2520920280480553,
+        "upper_95": 0.3576536211726424
+      },
+      "top_20_capture": {
+        "point_estimate": 0.47183098591549294,
+        "lower_95": 0.41836734693877553,
+        "upper_95": 0.5263157894736842
+      }
+    },
+    "difference_vs_baseline": {
+      "accuracy": {
+        "point_estimate": -0.05304585900068448,
+        "lower_95": -0.06502395619438739,
+        "upper_95": -0.04140999315537297
+      },
+      "precision": {
+        "point_estimate": -0.423963133640553,
+        "lower_95": -0.5875088955773893,
+        "upper_95": -0.25871489528083785
+      },
+      "recall": {
+        "point_estimate": 0.278169014084507,
+        "lower_95": 0.22344322344322343,
+        "upper_95": 0.3300016339869281
+      },
+      "f1": {
+        "point_estimate": 0.18859487179487183,
+        "lower_95": 0.1277119053027216,
+        "upper_95": 0.2453846707672616
+      },
+      "pr_auc": {
+        "point_estimate": 0.01978457005228912,
+        "lower_95": -0.01037875823008657,
+        "upper_95": 0.05031522738717038
+      },
+      "top_20_capture": {
+        "point_estimate": 0.014084507042253502,
+        "lower_95": -0.02789298944572584,
+        "upper_95": 0.06271777003484319
+      }
+    }
+  },
+  "improvement": {
+    "recall_percentage_point_gain": 27.8169014084507,
+    "recall_multiple": 4.949999999999999,
+    "accuracy_percentage_point_change": -5.304585900068448
+  }
+}

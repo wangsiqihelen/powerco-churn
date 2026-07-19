@@ -1,10 +1,13 @@
-.PHONY: data train evaluate notebooks test lint all clean
+.PHONY: data ablation train evaluate notebooks test lint all clean
 
 data:
 	python -m powerco_churn.data
 
 train: data
 	python -m powerco_churn.train
+
+ablation:
+	python -m powerco_churn.feature_ablation
 
 evaluate:
 	python -m powerco_churn.evaluate
@@ -22,4 +25,3 @@ all: data train evaluate notebooks test
 
 clean:
 	rm -f data/processed/modeling_data.csv artifacts/* reports/figures/*.png
-

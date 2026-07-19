@@ -19,6 +19,7 @@ def client_frame() -> pd.DataFrame:
         "forecast_cons_12m": [10.0, 20.0, 30.0],
         "forecast_price_energy_off_peak": [0.1, 0.2, 0.3],
         "forecast_meter_rent_12m": [1.0, 2.0, 3.0],
+        "margin_net_pow_ele": [10.0, 20.0, 30.0],
     })
 
 
@@ -38,4 +39,3 @@ def price_frame() -> pd.DataFrame:
                 "price_mid_peak_fix": float(month) / 2,
             })
     return pd.DataFrame(rows)
-

@@ -1,0 +1,14 @@
+{
+  "client_rows": 14606,
+  "price_rows": 193002,
+  "client_ids": 14606,
+  "price_ids": 16096,
+  "churn_rate": 0.09715185540188963,
+  "clients_with_fewer_than_12_price_months": 106,
+  "clients_missing_january": 26,
+  "clients_missing_december": 2,
+  "feature_rows": 14606,
+  "feature_columns": 93,
+  "production_feature_groups": [],
+  "production_candidate_columns": []
+}

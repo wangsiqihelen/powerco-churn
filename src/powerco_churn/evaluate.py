@@ -1,4 +1,4 @@
-"""Evaluate the frozen selected model once on the untouched test partition."""
+"""Evaluate the frozen selected model on the fixed historical holdout."""
 
 from __future__ import annotations
 
@@ -72,6 +72,7 @@ def evaluate(data_path: Path, artifact_dir: Path, figure_dir: Path) -> dict[str,
         if baseline_metrics["recall"] else None
     )
     results = {
+        "evaluation_role": "fixed_historical_holdout",
         "selected_model": selected_name,
         "selected_threshold": threshold,
         "accuracy_constraint_applied_to_validation": bundle["minimum_validation_accuracy"],
@@ -147,7 +148,7 @@ def main() -> None:
     results = evaluate(args.data, args.artifacts, args.figures)
     chosen = results["selected_model_test"]
     print(
-        f"Test accuracy={chosen['accuracy']:.3f}, recall={chosen['recall']:.3f}, "
+        f"Historical-holdout accuracy={chosen['accuracy']:.3f}, recall={chosen['recall']:.3f}, "
         f"precision={chosen['precision']:.3f}, PR-AUC={chosen['pr_auc']:.3f}"
     )
 

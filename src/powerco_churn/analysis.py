@@ -83,6 +83,14 @@ def gain_lift_table(
 
 def _metric_values(y_true: np.ndarray, probabilities: np.ndarray, threshold: float) -> dict[str, float]:
     predicted = (probabilities >= threshold).astype(int)
+    return _metric_values_from_predictions(y_true, probabilities, predicted)
+
+
+def _metric_values_from_predictions(
+    y_true: np.ndarray,
+    probabilities: np.ndarray,
+    predicted: np.ndarray,
+) -> dict[str, float]:
     return {
         "accuracy": float(accuracy_score(y_true, predicted)),
         "precision": float(precision_score(y_true, predicted, zero_division=0)),
@@ -152,6 +160,80 @@ def paired_bootstrap_intervals(
         "requested_iterations": iterations,
         "valid_iterations": valid,
         "selected_model": summarize(selected_samples, selected_point),
+        "difference_vs_baseline": summarize(difference_samples, differences),
+    }
+
+
+def paired_prediction_bootstrap_intervals(
+    y_true: np.ndarray,
+    selected_probabilities: np.ndarray,
+    selected_predictions: np.ndarray,
+    baseline_probabilities: np.ndarray,
+    baseline_predictions: np.ndarray,
+    iterations: int = 5_000,
+    random_state: int = 42,
+) -> dict[str, object]:
+    """Paired bootstrap for OOF predictions produced with fold-specific thresholds."""
+    arrays = [
+        np.asarray(y_true),
+        np.asarray(selected_probabilities),
+        np.asarray(selected_predictions),
+        np.asarray(baseline_probabilities),
+        np.asarray(baseline_predictions),
+    ]
+    if len({len(values) for values in arrays}) != 1:
+        raise ValueError("Targets, probabilities, and predictions must have equal length")
+    y, selected_prob, selected_pred, baseline_prob, baseline_pred = arrays
+    rng = np.random.default_rng(random_state)
+    selected_samples = {metric: [] for metric in BOOTSTRAP_METRICS}
+    difference_samples = {metric: [] for metric in BOOTSTRAP_METRICS}
+    valid = 0
+    for _ in range(iterations):
+        indices = rng.integers(0, len(y), len(y))
+        sample_y = y[indices]
+        if np.unique(sample_y).size < 2:
+            continue
+        selected = _metric_values_from_predictions(
+            sample_y, selected_prob[indices], selected_pred[indices]
+        )
+        baseline = _metric_values_from_predictions(
+            sample_y, baseline_prob[indices], baseline_pred[indices]
+        )
+        valid += 1
+        for metric in BOOTSTRAP_METRICS:
+            selected_samples[metric].append(selected[metric])
+            difference_samples[metric].append(selected[metric] - baseline[metric])
+    if valid == 0:
+        raise ValueError("No valid two-class bootstrap samples were produced")
+    selected_point = _metric_values_from_predictions(y, selected_prob, selected_pred)
+    baseline_point = _metric_values_from_predictions(y, baseline_prob, baseline_pred)
+    differences = {
+        metric: selected_point[metric] - baseline_point[metric]
+        for metric in BOOTSTRAP_METRICS
+    }
+
+    def summarize(
+        samples: dict[str, list[float]], points: dict[str, float]
+    ) -> dict[str, dict[str, float]]:
+        return {
+            metric: {
+                "point_estimate": float(points[metric]),
+                "lower_95": float(np.quantile(samples[metric], 0.025)),
+                "upper_95": float(np.quantile(samples[metric], 0.975)),
+            }
+            for metric in BOOTSTRAP_METRICS
+        }
+
+    return {
+        "method": "paired observation-level percentile bootstrap on nested OOF predictions",
+        "interpretation": (
+            "Intervals describe development-sample uncertainty after feature-set selection; "
+            "they are descriptive and do not include a second independent selection sample."
+        ),
+        "random_state": random_state,
+        "requested_iterations": iterations,
+        "valid_iterations": valid,
+        "selected_feature_set": summarize(selected_samples, selected_point),
         "difference_vs_baseline": summarize(difference_samples, differences),
     }
 
